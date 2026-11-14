@@ -766,13 +766,7 @@ export function Procurements() {
      */
     async add_stock() {
       ensureStockModalInjected();
-      try {
-        await this.load_products();
-      } catch (error) {
-        console.warn("Unable to load product categories:", error);
-      }
       const activeUser = this.user;
-      console.log(this.user, activeUser, this.products);
 
       this.stock = new Stock({
         created_by_id: activeUser?.id ?? null,
@@ -957,10 +951,75 @@ export function Procurements() {
     },
 
     get filtered_stock() {
-      if (!Array.isArray(this.filteredStocks) || !this.filteredStocks.length) {
-        return this.refreshFilteredStocks();
+      if (!this.filteredStocks.length) {
+        this.refreshFilteredStocks();
       }
+
       return this.filteredStocks;
+    },
+
+    get totalProcurementValue() {
+      return this.stocks.reduce(
+        (sum, s) => sum + Number(s.total_amount || 0),
+        0,
+      );
+    },
+
+    get totalPaidValue() {
+      return this.stocks.reduce(
+        (sum, s) => sum + Number(s.paid_amount || 0),
+        0,
+      );
+    },
+
+    get totalBalanceDue() {
+      return Math.max(0, this.totalProcurementValue - this.totalPaidValue);
+    },
+
+    toggleExpand(id) {
+      if (this.expandedIds.includes(id)) {
+        this.expandedIds = this.expandedIds.filter((item) => item !== id);
+      } else {
+        this.expandedIds.push(id);
+      }
+    },
+
+    viewStockDetail(stock) {
+      this.selectedStock = stock;
+    },
+
+    formatMoney(val) {
+      return Number(val || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+
+    formatDate(dateStr) {
+      if (!dateStr) return "—";
+      return new Date(dateStr).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    },
+
+    statusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "confirmed" || s === "completed")
+        return "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+      if (s === "pending")
+        return "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+      return "bg-slate-800 text-slate-300 border border-slate-700";
+    },
+
+    paymentBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "paid")
+        return "bg-sky-500/15 text-sky-400 border border-sky-500/30";
+      if (s === "partial")
+        return "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+      return "bg-rose-500/15 text-rose-400 border border-rose-500/30";
     },
   };
 }
