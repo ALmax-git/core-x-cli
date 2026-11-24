@@ -40,7 +40,12 @@ export function boot() {
       await database.set("xnamespace", xnamespace, "string");
       await database.set("xtoken", xtoken, "string");
       if (wasBooted) {
-        return this;
+        const _token = database.get("x-source");
+        return {
+          status: "success",
+          success: true,
+          _token,
+        };
       }
 
       const res = await this.build(xnamespace, xtoken);

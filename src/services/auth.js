@@ -188,6 +188,7 @@ export function Auth(self_auth = false) {
             this.auth.wallet = this.auth.user.wallet;
           }
         } else {
+          console.log("login");
           await this.openModal(this.profile);
         }
       } else {

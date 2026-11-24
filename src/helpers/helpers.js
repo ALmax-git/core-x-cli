@@ -17,11 +17,39 @@ export function Helpers() {
   return {
     copied: false,
     clock_time: "00:00:00 AM",
-    is_online: false,
+
+    async is_online(timeout = 5000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+
+      try {
+        await fetch("https://almaxcloud.com/", {
+          method: "HEAD",
+          mode: "no-cors",
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        return true;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
     async get_app_data() {
       const db = await initDB();
       const app_name = await db.get("xnamespace");
-      return await req.post("api/v1/apps/data/" + app_name);
+      if (await this.is_online()) {
+        let res = await req.post("api/v1/apps/data/" + app_name);
+        await db.set("xprofile", res, "array");
+      }
+
+      let data = await db.get("xprofile");
+      if (!data) {
+        throw new Error("Some thing When wrong");
+      }
+      return data;
     },
     signature(options = {}) {
       return SignaturePad.open(options);
@@ -256,7 +284,7 @@ export function Helpers() {
 
             ${bodyMarkup}
 
-            <div class="mt-5 pt-4 border-t border-slate-800">
+            <div class="mt-5 pt-4 border-t hidden border-slate-800">
               <button type="button" id="cg-cancel" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-800/60 text-xs font-semibold transition-all">
                 Cancel
               </button>
@@ -879,7 +907,7 @@ export function Helpers() {
       };
 
       // Bind close listeners (Close buttons, Backdrop click, and Escape key)
-      // closeButtons.forEach((btn) => btn.addEventListener("click", closeModal));
+      closeButtons.forEach((btn) => btn.addEventListener("click", closeModal));
       // backdrop.addEventListener("click", closeModal);
       // document.addEventListener("keydown", handleEsc);
 
