@@ -188,7 +188,7 @@ export function Auth(self_auth = false) {
             this.auth.wallet = this.auth.user.wallet;
           }
         } else {
-          this.openModal(this.profile);
+          await this.openModal(this.profile);
         }
       } else {
         throw new Error(`Core-X API error: Invalid namespace`);
@@ -284,6 +284,7 @@ export function Auth(self_auth = false) {
           },
         },
       };
+      this.user = null;
 
       return true;
     },
@@ -513,6 +514,9 @@ export function Auth(self_auth = false) {
 
             await database.set("auth", data, "array");
             await database.set("bearer", data.token);
+            if (typeof window != undefined) {
+              window.location.reload();
+            }
             this.closeModal({
               authenticated: true,
               user: data.user ?? null,
@@ -526,9 +530,9 @@ export function Auth(self_auth = false) {
           }
         });
 
-        overlay.addEventListener("click", (event) => {
-          if (event.target === overlay) this.closeModal();
-        });
+        // overlay.addEventListener("click", (event) => {
+        //   if (event.target === overlay) this.closeModal();
+        // });
 
         form.append(submit, switchRow);
         switchRow.append(switchText, switchButton);
@@ -581,7 +585,7 @@ export function Auth(self_auth = false) {
         .xe-auth-overlay {
             position: fixed;
             inset: 0;
-            z-index: 2147483000;
+            z-index: 8888;
             display: flex;
             align-items: center;
             justify-content: center;

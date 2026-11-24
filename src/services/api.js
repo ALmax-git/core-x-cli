@@ -6,8 +6,8 @@ export function api() {
       await db.init();
     }
 
-    const baseUrl = "https://api.almaxcloud.com";
-    // const baseUrl = "http://127.0.0.1:8080";
+    // const baseUrl = "https://api.almaxcloud.com";
+    const baseUrl = "http://127.0.0.1:8080";
     const _xnamespace = await db.get("xnamespace");
     const _token = await db.get("xtoken");
     const endpoint = path.replace(/^\/+/, "");
