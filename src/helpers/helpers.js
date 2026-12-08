@@ -12,8 +12,8 @@ async function initDB() {
   return db;
 }
 // let lightbox = GLightbox({});
-let req = api();
 export function Helpers() {
+  let req = api();
   return {
     copied: false,
     clock_time: "00:00:00 AM",
@@ -66,7 +66,45 @@ export function Helpers() {
         this.showToast("Copied to clipboard!");
       }
     },
+    async use_geo_services() {
+      try {
+        const res = await req.get("api/v1/geo/all", {});
+        const countries = res.countries ?? [];
 
+        this.countries = [];
+        this.states = [];
+        this.cities = [];
+
+        countries.forEach((country) => {
+          this.countries.push({
+            id: country.id,
+            name: country.name,
+            flag: country.flag,
+          });
+
+          country.states?.forEach((state) => {
+            this.states.push({
+              id: state.id,
+              country_id: country.id,
+              name: state.name,
+            });
+
+            state.cities?.forEach((city) => {
+              this.cities.push({
+                id: city.id,
+                state_id: state.id,
+                name: city.name,
+              });
+            });
+          });
+        });
+      } catch (error) {
+        console.error("Geo services:", error);
+      }
+    },
+    async just_test() {
+      return await this.api_req_post("/api/v1/client/public/index.json", {});
+    },
     async api_req_post(url, data = {}) {
       try {
         const res = await req.post(url, data);
@@ -184,12 +222,16 @@ export function Helpers() {
       // Injects modal into DOM and resolves `true` on verification success or `false` on cancel
       const openGuardModal = (stepMode) => {
         return new Promise((resolve) => {
-          const isCreate = stepMode === "create";
+          let isCreate = stepMode === "create";
           let createStage = 1; // 1 = Enter new 4-digit PIN, 2 = Confirm 4-digit PIN
           let firstPin = "";
           let pinBuffer = "";
           let busy = false;
           let lockTimer = null;
+          if (this.user?.has_pin) {
+            isCreate = false;
+            stepMode = "pin";
+          }
 
           const meta = {
             create: {
@@ -222,7 +264,7 @@ export function Helpers() {
           const backdrop = document.createElement("div");
           backdrop.id = "corex-guard-backdrop";
           backdrop.className =
-            "cg-backdrop fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md";
+            "cg-backdrop fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-lg";
 
           const bodyMarkup =
             stepMode === "pin" || isCreate

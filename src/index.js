@@ -6,6 +6,7 @@ import { Products } from "./services/products.js";
 import { Product } from "./services/products.js";
 import { Sales } from "./services/sales.js";
 import { Staffs } from "./services/staffs.js";
+import { api } from "./services/api.js";
 import { Devices } from "./helpers/payments/devices.js";
 import { Procurements } from "./services/procurement.js";
 import { Stock, StockEntry } from "./services/procurement.js";
@@ -27,4 +28,5 @@ export {
   Procurements,
   Stock,
   StockEntry,
+  api,
 };

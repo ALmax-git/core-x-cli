@@ -171,7 +171,7 @@ export function Auth(self_auth = false) {
         }
       })();
     },
-    async auth_check() {
+    async auth_check(safe = false) {
       this.profile = await helpers.get_app_data();
       if (this.profile) {
         const database = await initDB();
@@ -188,8 +188,9 @@ export function Auth(self_auth = false) {
             this.auth.wallet = this.auth.user.wallet;
           }
         } else {
-          console.log("login");
-          await this.openModal(this.profile);
+          if (!safe) {
+            await this.openModal(this.profile);
+          }
         }
       } else {
         throw new Error(`Core-X API error: Invalid namespace`);
@@ -204,7 +205,7 @@ export function Auth(self_auth = false) {
         await req.post(routes.logout, {});
       } catch (error) {
         console.log(error);
-        throw new Error(`Core-X API error: unable to kill session`);
+        // throw new Error(`Core-X API error: unable to kill session`);
       }
 
       this.auth = {
